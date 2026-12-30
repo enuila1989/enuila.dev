@@ -10,7 +10,8 @@ Portafolio personal (inglés en `/`, español en `/es/`). Astro estático, servi
 
 ## Foto, CV y certificados (R2, fuera del repo)
 Lo que cambia seguido **no** está en este repo: vive en el bucket R2 `enuila-dev-media` y se actualiza sin commit ni deploy (tarda hasta 1 minuto).
-- Sube los archivos al bucket: `foto.jpg`, `cv-en.pdf`, `cv-es.pdf`, insignias (`insignias/aws-saa.png`…).
+- Sube los archivos al bucket con el nombre que quieras (ej. `foto.jpg`, `cv.pdf`, `insignias/aws-saa.png`). Solo son fijos el bucket `enuila-dev-media` y `contenido.json`.
+- CV: `"cv": "cv.pdf"` sirve para los dos idiomas; si algún día tienes uno en español, usa `{ "en": "cv-en.pdf", "es": "cv-es.pdf" }`.
 - Sube `contenido.json` con la forma de [`contenido.ejemplo.json`](contenido.ejemplo.json). Los nombres de archivo son relativos al bucket.
 - El Worker (`worker/index.ts`) sirve los archivos en `/media/…` y rellena la portada (`/` y `/es/`). Si falta algo, queda el recuadro `TODO`.
 - **Todo lo del bucket es público** vía `/media/`. Solo se sirven jpg, png, webp, avif, gif y pdf; `contenido.json` no se sirve directo.

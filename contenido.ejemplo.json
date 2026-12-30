@@ -1,6 +1,6 @@
 {
   "foto": "foto.jpg",
-  "cv": { "en": "cv-en.pdf", "es": "cv-es.pdf" },
+  "cv": "cv.pdf",
   "certificaciones": [
     {
       "nombre": "AWS Certified Solutions Architect — Associate",

@@ -25,7 +25,8 @@ interface Cert {
 
 interface Contenido {
   foto?: string;
-  cv?: { en?: string; es?: string };
+  /** Un solo PDF para ambos idiomas ("cv.pdf") o uno por idioma ({ en, es }). */
+  cv?: string | { en?: string; es?: string };
   certificaciones?: Cert[];
 }
 
@@ -119,7 +120,7 @@ function rellenar(res: Response, c: Contenido): Response {
   rw = rw.on('[data-c="cv"]', {
     element(el) {
       const lang = el.getAttribute("data-lang") === "es" ? "es" : "en";
-      const cv = media(c.cv?.[lang]);
+      const cv = media(typeof c.cv === "string" ? c.cv : c.cv?.[lang]);
       if (!cv) return;
       const label = esc(el.getAttribute("data-label") ?? "CV");
       el.setInnerContent(`<a class="link-arrow" href="${cv}" target="_blank" rel="noopener">${label}</a>`, { html: true });
