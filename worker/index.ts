@@ -25,6 +25,8 @@ interface Cert {
 
 interface Contenido {
   foto?: string;
+  /** Foto con el fondo quitado (PNG o WebP con transparencia) para la portada. */
+  recorte?: string;
   /** Un solo PDF para ambos idiomas ("cv.pdf") o uno por idioma ({ en, es }). */
   cv?: string | { en?: string; es?: string };
   certificaciones?: Cert[];
@@ -89,11 +91,16 @@ function rellenar(res: Response, c: Contenido): Response {
   const certs = Array.isArray(c.certificaciones) ? c.certificaciones.filter((x) => x && typeof x.nombre === "string") : [];
 
   let rw = new HTMLRewriter();
-  if (foto) {
-    rw = rw.on('[data-c="foto"]', {
+  const recorte = media(c.recorte);
+  if (recorte || foto) {
+    rw = rw.on('[data-c="recorte"]', {
       element(el) {
         const alt = esc(el.getAttribute("data-alt") ?? "");
-        el.setInnerContent(`<img src="${foto}" alt="${alt}" width="120" height="120" />`, { html: true });
+        // Sin recorte se usa la foto normal dentro del anillo.
+        const html = recorte
+          ? `<img src="${recorte}" alt="${alt}" fetchpriority="high" />`
+          : `<img class="is-photo" src="${foto}" alt="${alt}" fetchpriority="high" />`;
+        el.setInnerContent(html, { html: true });
       },
     });
   }

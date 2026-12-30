@@ -25,6 +25,7 @@ export const ui = {
     nav: { about: "About", work: "Projects", homelab: "Homelab", experience: "Experience", contact: "Contact" },
     langSwitch: "Español",
     langHref: "/es/",
+    heroHello: "Hi, I'm Enrique",
     heroEyebrow: "Senior Cloud Architect & Site Reliability Engineer",
     heroTitle: "Reliable systems.\nBuilt to last.",
     heroLead:
@@ -87,6 +88,7 @@ export const ui = {
     nav: { about: "Sobre mí", work: "Proyectos", homelab: "Homelab", experience: "Experiencia", contact: "Contacto" },
     langSwitch: "English",
     langHref: "/",
+    heroHello: "Hola, soy Enrique",
     heroEyebrow: "Senior Cloud Architect y Site Reliability Engineer",
     heroTitle: "Sistemas confiables.\nHechos para durar.",
     heroLead:
