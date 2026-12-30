@@ -1,0 +1,9 @@
+---
+import { isTodo } from "../data/site";
+// Muestra el texto o, si empieza con "TODO:", un recuadro punteado por completar.
+interface Props { value: string | null | undefined; as?: string; class?: string }
+const { value, as: Tag = "span", class: cls } = Astro.props;
+const todo = isTodo(value);
+const text = todo ? (value ?? "TODO").replace(/^TODO:\s*/, "") : value;
+---
+{todo ? <Tag class:list={[cls]}><span class="todo">{text}</span></Tag> : <Tag class:list={[cls]}>{text}</Tag>}

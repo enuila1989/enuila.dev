@@ -1,0 +1,95 @@
+---
+import { ui, isTodo, type Lang } from "../data/site";
+import type { Project } from "../data/projects";
+import Text from "./Text.astro";
+import Icon from "./Icon.astro";
+
+interface Props { project: Project; lang: Lang }
+const { project: p, lang } = Astro.props;
+const t = ui[lang];
+const back = lang === "en" ? "/#work" : "/es/#work";
+---
+<article>
+  <header class="p-hero" style={`--from:${p.tone.from};--to:${p.tone.to};--ink:${p.tone.ink}`}>
+    <div class="wrap p-hero-in">
+      <a class="p-back small" href={back}>‹ {t.back}</a>
+      <p class="p-kind" data-reveal>{p.kind[lang]} · {p.year}</p>
+      <h1 class="display" data-reveal>{p.name}</h1>
+      <p class="p-tag" data-reveal data-reveal-delay="1">{p.tagline[lang]}</p>
+      <p class="p-sum" data-reveal data-reveal-delay="2">{p.summary[lang]}</p>
+      <div class="btns p-btns" data-reveal data-reveal-delay="3">
+        {p.url && (isTodo(p.url) ? <Text value={p.url} /> : <a class="btn p-btn" href={p.url} target="_blank" rel="noopener">{t.visit} <Icon name="arrow" size={16} /></a>)}
+        {p.repo && <a class="p-link link-arrow" href={p.repo} target="_blank" rel="noopener">GitHub</a>}
+        <span class="p-vis small"><Icon name={p.visibility === "private" ? "lock" : "github"} size={14} /> {p.visibility === "private" ? t.privateCode : t.openSource}</span>
+      </div>
+      <ul class="p-metrics" data-reveal>
+        {p.metrics.map((m) => (
+          <li><span class="p-mv">{m.value}</span><Text value={m.label[lang]} class="p-ml" /></li>
+        ))}
+      </ul>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap narrow p-body">
+      <div data-reveal>
+        <h2 class="title">{t.challengeTitle}</h2>
+        <Text as="p" class="p-text" value={p.challenge[lang]} />
+      </div>
+
+      <div data-reveal>
+        <h2 class="title">{t.approachTitle}</h2>
+        <ul class="p-list">{p.approach.map((a) => <li><Text value={a[lang]} /></li>)}</ul>
+      </div>
+
+      <div data-reveal>
+        <h2 class="title">{t.stackTitle}</h2>
+        <ul class="chips p-chips">{p.stack.map((s) => <li>{s}</li>)}</ul>
+      </div>
+
+      <div data-reveal>
+        <h2 class="title">{t.resultsTitle}</h2>
+        <ul class="p-list">{p.results.map((r) => <li><Text value={r[lang]} /></li>)}</ul>
+      </div>
+
+      <div data-reveal>
+        <h2 class="title">{t.lessonsTitle}</h2>
+        <Text as="p" class="p-text" value={p.lessons[lang]} />
+      </div>
+
+      <div data-reveal>
+        <h2 class="title">{t.galleryTitle}</h2>
+        {p.gallery.length ? (
+          <div class="p-gallery">{p.gallery.map((g) => <img src={g.src} alt={g.alt[lang]} loading="lazy" />)}</div>
+        ) : (
+          <Text as="p" value={lang === "en" ? `TODO: screenshots with test data in public/proyectos/${p.slug}/` : `TODO: capturas con datos de prueba en public/proyectos/${p.slug}/`} />
+        )}
+      </div>
+    </div>
+  </section>
+</article>
+
+<style>
+  .p-hero { color: #f5f5f7; background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--ink) 20%, var(--from)) 0%, var(--from) 50%, var(--to) 100%); }
+  .p-hero-in { padding-block: clamp(40px, 6vw, 64px) clamp(56px, 8vw, 96px); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+  .p-back { align-self: flex-start; color: rgba(245, 245, 247, 0.7); margin-bottom: clamp(24px, 5vw, 56px); }
+  .p-kind { color: var(--ink); font-weight: 600; font-size: 15px; letter-spacing: 0; }
+  .p-tag { font-size: clamp(22px, 3vw, 32px); font-weight: 500; }
+  .p-sum { max-width: 38em; color: rgba(245, 245, 247, 0.72); font-size: 19px; }
+  .p-btns { justify-content: center; margin-top: 10px; }
+  .p-btn { background: var(--ink); color: #0b0b0c; gap: 6px; }
+  .p-link { color: var(--ink); }
+  .p-vis { color: rgba(245, 245, 247, 0.55); display: inline-flex; gap: 6px; align-items: center; }
+  .p-metrics { list-style: none; padding: 32px 0 0; margin: 32px 0 0; border-top: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 48px; width: 100%; }
+  .p-metrics li { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .p-mv { font-family: var(--font-display); font-size: clamp(30px, 4vw, 44px); font-weight: 700; }
+  .p-ml { font-size: 13px; color: rgba(245, 245, 247, 0.6); }
+
+  .p-body { display: grid; gap: clamp(48px, 7vw, 72px); }
+  .p-body > div { display: grid; gap: 16px; }
+  .p-text { font-size: 19px; color: var(--fg-2); }
+  .p-list { margin: 0; padding-left: 1.2em; display: grid; gap: 12px; font-size: 19px; color: var(--fg-2); }
+  .p-list li::marker { color: var(--fg-3); }
+  .p-gallery { display: grid; gap: 16px; }
+  .p-gallery img { border-radius: 18px; border: 1px solid var(--line); }
+</style>

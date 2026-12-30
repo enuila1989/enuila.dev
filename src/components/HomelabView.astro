@@ -1,0 +1,50 @@
+---
+import { ui, type Lang, type L } from "../data/site";
+import { homelab } from "../data/projects";
+import Text from "./Text.astro";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const back = lang === "en" ? "/#homelab" : "/es/#homelab";
+const bloques: { title: L; items: L[] }[] = [
+  { title: { en: "Hardware", es: "Equipo" }, items: homelab.hardware },
+  { title: { en: "Services", es: "Servicios" }, items: homelab.services },
+  { title: { en: "How I run it", es: "Cómo lo opero" }, items: homelab.practices },
+];
+---
+<header class="h-hero" style={`--from:${homelab.tone.from};--to:${homelab.tone.to};--ink:${homelab.tone.ink}`}>
+  <div class="wrap h-in">
+    <a class="h-back small" href={back}>‹ {lang === "en" ? "Home" : "Inicio"}</a>
+    <p class="h-kind" data-reveal>{t.homelabEyebrow}</p>
+    <h1 class="display" data-reveal>{t.homelabTitle}</h1>
+    <p class="h-sum" data-reveal data-reveal-delay="1">{homelab.summary[lang]}</p>
+  </div>
+</header>
+<section class="section">
+  <div class="wrap h-grid">
+    {bloques.map((b, i) => (
+      <div class="card" data-reveal data-reveal-delay={String(i)}>
+        <h2 class="title">{b.title[lang]}</h2>
+        <ul class="h-list">{b.items.map((x) => <li><Text value={x[lang]} /></li>)}</ul>
+      </div>
+    ))}
+  </div>
+  <div class="wrap narrow h-gal" data-reveal>
+    <h2 class="title">{t.galleryTitle}</h2>
+    {homelab.gallery.length
+      ? homelab.gallery.map((g) => <img src={g.src} alt={g.alt[lang]} loading="lazy" />)
+      : <Text as="p" value={lang === "en" ? "TODO: photos of the rack (no labels with IPs or hostnames)" : "TODO: fotos del rack (sin etiquetas con IPs ni nombres de equipos)"} />}
+  </div>
+</section>
+<style>
+  .h-hero { color: #f5f5f7; background: linear-gradient(170deg, var(--from), var(--to)); }
+  .h-in { padding-block: clamp(40px, 6vw, 64px) clamp(64px, 9vw, 110px); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+  .h-back { align-self: flex-start; color: rgba(245, 245, 247, 0.7); margin-bottom: clamp(24px, 5vw, 56px); }
+  .h-kind { color: var(--ink); font-weight: 600; }
+  .h-sum { max-width: 36em; font-size: 21px; color: rgba(245, 245, 247, 0.72); }
+  .h-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 22px; }
+  .h-list { margin: 18px 0 0; padding-left: 1.1em; display: grid; gap: 10px; color: var(--fg-2); }
+  .h-gal { display: grid; gap: 16px; margin-top: clamp(56px, 8vw, 88px); }
+  .h-gal img { border-radius: 18px; }
+</style>

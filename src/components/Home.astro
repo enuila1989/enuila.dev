@@ -1,0 +1,337 @@
+---
+import { profile, ui, skills, experience, certifications, education, hobbies, isTodo, type Lang } from "../data/site";
+import { projects, homelab } from "../data/projects";
+import Text from "./Text.astro";
+import Icon from "./Icon.astro";
+import GitHub from "./GitHub.astro";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const projHref = (slug: string) => (lang === "en" ? `/projects/${slug}/` : `/es/proyectos/${slug}/`);
+const homelabHref = lang === "en" ? "/homelab/" : "/es/homelab/";
+const featured = projects.filter((p) => p.featured);
+const more = projects.filter((p) => !p.featured);
+const [line1, line2] = t.heroTitle.split("\n");
+---
+<!-- Portada -->
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="avatar" data-reveal>
+      {profile.photo ? <img src={profile.photo} alt={profile.fullName} width="120" height="120" /> : <span aria-hidden="true">{profile.initials}</span>}
+    </div>
+    <p class="eyebrow" data-reveal data-reveal-delay="1">{t.heroEyebrow}</p>
+    <h1 class="display" data-reveal data-reveal-delay="1">{line1}<br /><span class="grad">{line2}</span></h1>
+    <p class="lead" data-reveal data-reveal-delay="2">{t.heroLead}</p>
+    <div class="btns center" data-reveal data-reveal-delay="3">
+      <a class="btn" href="#work">{t.heroCta}</a>
+      <a class="link-arrow" href="#contact">{t.heroCta2}</a>
+    </div>
+  </div>
+  <div class="wrap">
+    <ul class="stats" data-reveal>
+      {t.stats.map((s) => (
+        <li><span class="stat-v">{s.value}</span><span class="stat-l">{s.label}</span></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<!-- Sobre mí -->
+<section class="section alt" id="about">
+  <div class="wrap about">
+    <div class="about-text" data-reveal>
+      <p class="eyebrow">{t.aboutEyebrow}</p>
+      <h2 class="headline">{t.aboutTitle}</h2>
+      <div class="about-body">
+        {t.aboutBody.map((p) => <Text as="p" value={p} />)}
+      </div>
+    </div>
+    <div class="card skills" data-reveal data-reveal-delay="1">
+      <h3 class="title">{t.skillsTitle}</h3>
+      <dl>
+        {skills.map((s) => (
+          <div class="skill-row">
+            <dt>{s.group[lang]}</dt>
+            <dd><ul class="chips">{s.items.map((i) => <li>{i}</li>)}</ul></dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- Proyectos -->
+<section class="section" id="work">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">{t.workEyebrow}</p>
+      <h2 class="headline">{t.workTitle}</h2>
+      <p class="lead">{t.workLead}</p>
+    </div>
+  </div>
+  <div class="wrap tiles">
+    {featured.map((p, i) => (
+      <article class="tile" style={`--from:${p.tone.from};--to:${p.tone.to};--ink:${p.tone.ink}`} data-reveal>
+        <div class="tile-in">
+          <p class="tile-kind">{p.kind[lang]}</p>
+          <h3 class="tile-name">{p.name}</h3>
+          <p class="tile-tag">{p.tagline[lang]}</p>
+          <p class="tile-sum">{p.summary[lang]}</p>
+          <div class="btns center">
+            <a class="btn tile-btn" href={projHref(p.slug)}>{t.readCase}</a>
+            {p.url && !isTodo(p.url) && <a class="tile-link link-arrow" href={p.url} target="_blank" rel="noopener">{t.visit}</a>}
+          </div>
+          <ul class="tile-metrics">
+            {p.metrics.filter((m) => !isTodo(m.label[lang])).slice(0, 3).map((m) => (
+              <li><span>{m.value}</span>{m.label[lang]}</li>
+            ))}
+          </ul>
+          <p class="tile-vis"><Icon name={p.visibility === "private" ? "lock" : "github"} size={14} /> {p.visibility === "private" ? t.privateCode : t.openSource}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+  {more.length > 0 && (
+    <div class="wrap more">
+      {more.map((p) => (
+        <a class="mini" href={projHref(p.slug)} style={`--ink:${p.tone.ink}`} data-reveal>
+          <p class="tile-kind">{p.kind[lang]}</p>
+          <h3 class="title">{p.name}</h3>
+          <p class="muted">{p.tagline[lang]}</p>
+          <span class="link-arrow mini-cta">{t.readCase}</span>
+        </a>
+      ))}
+    </div>
+  )}
+</section>
+
+<!-- Homelab -->
+<section class="section alt" id="homelab">
+  <div class="wrap">
+    <a class="lab" href={homelabHref} style={`--from:${homelab.tone.from};--to:${homelab.tone.to};--ink:${homelab.tone.ink}`} data-reveal>
+      <div class="lab-text">
+        <p class="eyebrow lab-eyebrow">{t.homelabEyebrow}</p>
+        <h2 class="headline">{t.homelabTitle}</h2>
+        <p class="lab-lead">{t.homelabLead}</p>
+        <span class="link-arrow lab-cta">{t.homelabCta}</span>
+      </div>
+      <div class="rack" aria-hidden="true">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <div class="u"><span class="led" style={`animation-delay:${i * 0.37}s`}></span><span class="slots"></span></div>
+        ))}
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- GitHub -->
+<section class="section" id="github">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">{t.githubEyebrow}</p>
+      <h2 class="headline">{t.githubTitle}</h2>
+      <p class="lead">{t.githubLead}</p>
+    </div>
+    <GitHub lang={lang} />
+  </div>
+</section>
+
+<!-- Experiencia -->
+<section class="section alt" id="experience">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">{t.experienceEyebrow}</p>
+      <h2 class="headline">{t.experienceTitle}</h2>
+    </div>
+    <ol class="timeline">
+      {experience.map((e) => (
+        <li data-reveal>
+          <p class="tl-period small muted">{e.period[lang]}</p>
+          <div>
+            <h3 class="tl-role">{e.role[lang]}</h3>
+            <p class="tl-company">{e.company}</p>
+            <p class="muted tl-sum">{e.summary[lang]}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="creds">
+      <div class="card" data-reveal>
+        <h3 class="title">{t.certsTitle}</h3>
+        <ul class="cred-list">
+          {certifications.map((c) => (
+            <li>
+              <strong>{c.name}</strong>
+              <span class="muted small">{c.issuer}</span>
+              {c.url && (isTodo(c.url) ? <Text value={c.url} class="small" /> : <a class="small link-arrow" href={c.url} target="_blank" rel="noopener">{lang === "en" ? "Verify" : "Verificar"}</a>)}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="card" data-reveal data-reveal-delay="1">
+        <h3 class="title">{t.educationTitle}</h3>
+        <ul class="cred-list">
+          {education.map((e) => (
+            <li><strong>{e.title[lang]}</strong><span class="muted small">{e.school}</span></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pasatiempos -->
+<section class="section" id="hobbies">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <p class="eyebrow">{t.hobbiesEyebrow}</p>
+      <h2 class="headline">{t.hobbiesTitle}</h2>
+    </div>
+    <ul class="hobbies">
+      {hobbies.map((h, i) => (
+        <li class="card hobby" data-reveal data-reveal-delay={String(i % 4)}>
+          <span class="hobby-icon"><Icon name={h.icon} /></span>
+          <Text as="h3" class="hobby-title" value={h.title[lang]} />
+          <Text as="p" class="muted" value={h.body[lang]} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<!-- Contacto -->
+<section class="section alt contact" id="contact">
+  <div class="wrap narrow center-text">
+    <p class="eyebrow" data-reveal>{t.contactEyebrow}</p>
+    <h2 class="display contact-title" data-reveal>{t.contactTitle}</h2>
+    <p class="lead center-block" data-reveal>{t.contactLead}</p>
+    <div class="mail" data-reveal>
+      <span id="correo" class="mail-addr">{profile.email}</span>
+      <button class="btn ghost" type="button" data-copy={profile.email} data-target="correo" data-done={t.copied}>{t.copy}</button>
+    </div>
+    <div class="btns center" data-reveal>
+      <a class="btn" href={profile.linkedin} target="_blank" rel="noopener me">LinkedIn</a>
+      <a class="btn ghost" href={`https://github.com/${profile.github}`} target="_blank" rel="noopener me">GitHub</a>
+      {isTodo(profile.cv[lang]) ? <Text value={profile.cv[lang]} /> : <a class="link-arrow" href={profile.cv[lang]}>{t.downloadCv}</a>}
+    </div>
+    <p class="small muted loc" data-reveal>{profile.location[lang]}</p>
+  </div>
+</section>
+
+<style>
+  .center { justify-content: center; }
+  .center-text { text-align: center; }
+  .center-block { margin-inline: auto; }
+
+  /* Portada */
+  .hero { padding-top: clamp(64px, 10vw, 120px); padding-bottom: clamp(56px, 8vw, 96px); overflow: hidden; }
+  .hero-in { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
+  .hero .lead { margin-inline: auto; }
+  .avatar {
+    width: 120px; height: 120px; border-radius: 50%; overflow: hidden; margin-bottom: 10px;
+    display: grid; place-items: center;
+    background: linear-gradient(145deg, var(--bg-2), var(--line));
+    color: var(--fg); font-family: var(--font-display); font-size: 40px; font-weight: 600; letter-spacing: -0.02em;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .grad {
+    background: linear-gradient(90deg, #0071e3 0%, #8a5cf6 50%, #e5484d 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .stats {
+    list-style: none; padding: 0; margin: clamp(56px, 8vw, 88px) 0 0;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    border-top: 1px solid var(--line); padding-top: 32px;
+  }
+  .stats li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+  .stat-v { font-family: var(--font-display); font-size: clamp(32px, 4.5vw, 48px); font-weight: 700; letter-spacing: -0.02em; }
+  .stat-l { font-size: 14px; color: var(--fg-2); }
+  @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); row-gap: 28px; } }
+
+  /* Sobre mí */
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 64px); align-items: start; }
+  .about-text { display: grid; gap: 12px; min-width: 0; }
+  .about-body { display: grid; gap: 18px; margin-top: 16px; font-size: 19px; color: var(--fg-2); }
+  .skills { display: grid; gap: 22px; }
+  .skills dl { display: grid; gap: 18px; margin: 0; }
+  .skill-row { display: grid; gap: 8px; }
+  .skill-row dt { font-size: 14px; font-weight: 600; color: var(--fg-2); }
+  .skill-row dd { margin: 0; }
+  @media (max-width: 860px) { .about { grid-template-columns: 1fr; } }
+
+  /* Mosaicos de proyecto */
+  .tiles { display: grid; gap: 22px; }
+  .tile {
+    border-radius: var(--radius); overflow: hidden; color: #f5f5f7;
+    background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--ink) 22%, var(--from)) 0%, var(--from) 45%, var(--to) 100%);
+  }
+  .tile-in { padding: clamp(48px, 7vw, 88px) clamp(24px, 5vw, 64px) clamp(36px, 5vw, 56px); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+  .tile-kind { font-size: 14px; color: color-mix(in srgb, var(--ink) 85%, white); font-weight: 600; letter-spacing: 0; }
+  .tile-name { font-size: clamp(40px, 7vw, 72px); font-weight: 700; letter-spacing: -0.015em; line-height: 1.05; }
+  .tile-tag { font-size: clamp(21px, 2.6vw, 28px); font-weight: 500; color: rgba(245, 245, 247, 0.92); }
+  .tile-sum { max-width: 40em; color: rgba(245, 245, 247, 0.7); margin-bottom: 10px; }
+  .tile-btn { background: var(--ink); color: #0b0b0c; }
+  .tile-link { color: var(--ink); }
+  .tile-metrics { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 40px; }
+  .tile-metrics li { display: flex; flex-direction: column; font-size: 13px; color: rgba(245, 245, 247, 0.6); }
+  .tile-metrics span { font-family: var(--font-display); font-size: 28px; font-weight: 700; color: #f5f5f7; }
+  .tile-vis { margin-top: 18px; font-size: 12px; color: rgba(245, 245, 247, 0.5); display: inline-flex; gap: 6px; align-items: center; }
+
+  .more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 22px; margin-top: 22px; }
+  .mini {
+    display: flex; flex-direction: column; gap: 8px; padding: 36px; border-radius: var(--radius); background: var(--bg-2); color: var(--fg);
+    transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .mini:hover { text-decoration: none; transform: scale(1.01); }
+  .mini .tile-kind { color: var(--fg-2); }
+  .mini-cta { margin-top: 12px; color: var(--accent); }
+
+  /* Homelab */
+  .lab {
+    display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: center;
+    border-radius: var(--radius); padding: clamp(36px, 6vw, 72px); color: #f5f5f7;
+    background: linear-gradient(160deg, var(--from), var(--to));
+    transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .lab:hover { text-decoration: none; transform: scale(1.005); }
+  .lab-text { display: grid; gap: 14px; min-width: 0; }
+  .lab-eyebrow { color: var(--ink); }
+  .lab-lead { font-size: 21px; color: rgba(245, 245, 247, 0.72); }
+  .lab-cta { color: var(--ink); margin-top: 8px; }
+  .rack { display: grid; gap: 8px; padding: 18px; border-radius: 16px; background: #0b0e11; border: 1px solid #1f262d; }
+  .u { height: 34px; border-radius: 6px; background: linear-gradient(180deg, #1a2026, #13181d); display: flex; align-items: center; gap: 14px; padding: 0 14px; }
+  .led { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 8px var(--ink); animation: blink 2.4s ease-in-out infinite; }
+  .slots { flex: 1; height: 10px; border-radius: 3px; background: repeating-linear-gradient(90deg, #262e36 0 10px, transparent 10px 14px); }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .led { animation: none; } }
+  @media (max-width: 760px) { .lab { grid-template-columns: 1fr; } }
+
+  /* Experiencia */
+  .timeline { list-style: none; margin: 0; padding: 0; display: grid; }
+  .timeline li { display: grid; grid-template-columns: 200px 1fr; gap: 24px; padding-block: 28px; border-top: 1px solid var(--line); }
+  .timeline li:last-child { border-bottom: 1px solid var(--line); }
+  .tl-period { padding-top: 4px; }
+  .tl-role { font-size: 21px; font-weight: 600; }
+  .tl-company { color: var(--fg); margin-bottom: 6px; }
+  .tl-sum { max-width: 44em; }
+  @media (max-width: 640px) { .timeline li { grid-template-columns: 1fr; gap: 6px; } }
+  .creds { display: grid; grid-template-columns: 2fr 1fr; gap: 22px; margin-top: 48px; }
+  .cred-list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 16px; }
+  .cred-list li { display: grid; gap: 2px; }
+  @media (max-width: 760px) { .creds { grid-template-columns: 1fr; } }
+
+  /* Pasatiempos */
+  .hobbies { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 22px; }
+  .hobby { display: grid; gap: 10px; align-content: start; }
+  .hobby-icon { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--bg); color: var(--accent); margin-bottom: 8px; }
+  .hobby-title { font-size: 21px; font-weight: 600; }
+
+  /* Contacto */
+  .contact .wrap { display: grid; gap: 20px; justify-items: center; }
+  .contact-title { font-size: clamp(40px, 6.5vw, 64px); }
+  .mail { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; margin-top: 12px; }
+  .mail-addr { font-family: var(--font-display); font-size: clamp(22px, 3.4vw, 32px); font-weight: 600; user-select: all; word-break: break-all; }
+  .loc { margin-top: 8px; }
+</style>

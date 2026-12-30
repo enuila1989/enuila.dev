@@ -1,0 +1,12 @@
+---
+import Base from "../../../layouts/Base.astro";
+import ProjectView from "../../../components/ProjectView.astro";
+import { projects, type Project } from "../../../data/projects";
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
+}
+const { project } = Astro.props as { project: Project };
+---
+<Base lang="es" altHref={`/projects/${project.slug}/`} title={`${project.name} — Enrique Nuila`} description={project.summary.es}>
+  <ProjectView project={project} lang="es" />
+</Base>

@@ -1,0 +1,8 @@
+---
+import Base from "../../layouts/Base.astro";
+import Home from "../../components/Home.astro";
+import { profile } from "../../data/site";
+---
+<Base lang="es" altHref="/" title={`${profile.name} — Cloud Architect y SRE`} description="Senior Cloud Architect y Site Reliability Engineer. Proyectos, homelab, experiencia y código abierto.">
+  <Home lang="es" />
+</Base>

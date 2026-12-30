@@ -1,0 +1,118 @@
+---
+import { profile, ui, type Lang } from "../data/site";
+import Icon from "./Icon.astro";
+
+/**
+ * Repos PÚBLICOS de GitHub. Se leen al construir el sitio y el navegador los
+ * vuelve a pedir al cargar (API pública, sin token), así siempre están al día.
+ * Lo privado nunca aparece: la API pública no lo devuelve.
+ */
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+
+/** Orden preferido (opcional): los que pongas aquí salen primero. */
+const destacados: string[] = [];
+const ocultos = new Set<string>([profile.github]);
+
+interface Repo { name: string; description: string | null; html_url: string; language: string | null; stargazers_count: number; pushed_at: string; fork: boolean; archived: boolean }
+
+let repos: Repo[] = [];
+try {
+  const r = await fetch(`https://api.github.com/users/${profile.github}/repos?per_page=100&sort=pushed`, {
+    headers: { Accept: "application/vnd.github+json", "User-Agent": "enuila-dev-build" },
+  });
+  if (r.ok) repos = (await r.json()) as Repo[];
+} catch {
+  // Sin red al construir: el navegador los carga igual.
+}
+const ordenar = (list: Repo[]) =>
+  list
+    .filter((r) => !r.fork && !r.archived && !ocultos.has(r.name))
+    .sort((a, b) => {
+      const ia = destacados.indexOf(a.name), ib = destacados.indexOf(b.name);
+      if (ia !== ib) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      return b.pushed_at.localeCompare(a.pushed_at);
+    })
+    .slice(0, 6);
+const lista = ordenar(repos);
+const fmt = new Intl.DateTimeFormat(lang === "en" ? "en-US" : "es-SV", { month: "short", year: "numeric" });
+---
+<div class="gh" data-gh data-user={profile.github} data-lang={lang} data-destacados={JSON.stringify(destacados)} data-ocultos={JSON.stringify([...ocultos])} data-empty={t.githubEmpty}>
+  <ul class="gh-grid" data-gh-list>
+    {lista.map((r) => (
+      <li class="gh-card" data-reveal>
+        <a href={r.html_url} target="_blank" rel="noopener">
+          <span class="gh-name">{r.name}</span>
+          {r.description && <span class="gh-desc">{r.description}</span>}
+          <span class="gh-meta">
+            {r.language && <span>{r.language}</span>}
+            {r.stargazers_count > 0 && <span>★ {r.stargazers_count}</span>}
+            <span>{fmt.format(new Date(r.pushed_at))}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  {lista.length < 2 && <p class="muted gh-empty" data-gh-empty>{t.githubEmpty}</p>}
+  <p class="gh-all"><a class="link-arrow" href={`https://github.com/${profile.github}`} target="_blank" rel="noopener me"><Icon name="github" size={18} /> {t.githubAll}</a></p>
+</div>
+
+<script>
+  type Repo = { name: string; description: string | null; html_url: string; language: string | null; stargazers_count: number; pushed_at: string; fork: boolean; archived: boolean };
+  const box = document.querySelector<HTMLElement>("[data-gh]");
+  if (box) {
+    const user = box.dataset.user!;
+    const lang = box.dataset.lang === "es" ? "es-SV" : "en-US";
+    const destacados: string[] = JSON.parse(box.dataset.destacados ?? "[]");
+    const ocultos = new Set<string>(JSON.parse(box.dataset.ocultos ?? "[]"));
+    const fmt = new Intl.DateTimeFormat(lang, { month: "short", year: "numeric" });
+    fetch(`https://api.github.com/users/${user}/repos?per_page=100&sort=pushed`, { headers: { Accept: "application/vnd.github+json" } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((repos: Repo[]) => {
+        const lista = repos
+          .filter((r) => !r.fork && !r.archived && !ocultos.has(r.name))
+          .sort((a, b) => {
+            const ia = destacados.indexOf(a.name), ib = destacados.indexOf(b.name);
+            if (ia !== ib) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+            return b.pushed_at.localeCompare(a.pushed_at);
+          })
+          .slice(0, 6);
+        if (!lista.length) return;
+        const ul = box.querySelector("[data-gh-list]")!;
+        ul.replaceChildren(
+          ...lista.map((r) => {
+            const li = document.createElement("li");
+            li.className = "gh-card in";
+            const a = document.createElement("a");
+            a.href = r.html_url; a.target = "_blank"; a.rel = "noopener";
+            const n = document.createElement("span"); n.className = "gh-name"; n.textContent = r.name; a.append(n);
+            if (r.description) { const d = document.createElement("span"); d.className = "gh-desc"; d.textContent = r.description; a.append(d); }
+            const m = document.createElement("span"); m.className = "gh-meta";
+            const bits = [r.language, r.stargazers_count > 0 ? `★ ${r.stargazers_count}` : null, fmt.format(new Date(r.pushed_at))].filter(Boolean) as string[];
+            for (const b of bits) { const s = document.createElement("span"); s.textContent = b; m.append(s); }
+            a.append(m); li.append(a);
+            return li;
+          }),
+        );
+        if (lista.length >= 2) box.querySelector("[data-gh-empty]")?.remove();
+      })
+      .catch(() => {});
+  }
+</script>
+
+<style is:global>
+  .gh-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .gh-card a {
+    display: flex; flex-direction: column; gap: 10px; height: 100%;
+    padding: 24px; border-radius: 20px; background: var(--card); color: var(--fg);
+    transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.25s ease;
+  }
+  .gh-card a:hover { text-decoration: none; transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08); }
+  .gh-name { font-weight: 600; font-size: 19px; }
+  .gh-desc { color: var(--fg-2); font-size: 15px; }
+  .gh-meta { margin-top: auto; display: flex; gap: 14px; font-size: 13px; color: var(--fg-3); }
+  .gh-empty { margin-top: 20px; }
+  .gh-all { margin-top: 28px; }
+  .gh-all a { display: inline-flex; align-items: center; gap: 6px; }
+</style>
