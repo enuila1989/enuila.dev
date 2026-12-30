@@ -13,14 +13,11 @@ export const profile = {
   name: "Enrique Nuila",
   fullName: "Manuel Enrique Nuila",
   initials: "EN",
-  /** Pon la foto en public/foto.jpg y cambia esto a "/foto.jpg". */
-  photo: null as string | null,
   location: { en: "San Salvador, El Salvador", es: "San Salvador, El Salvador" } as L,
   github: "enuila1989",
   linkedin: "https://www.linkedin.com/in/enrique-n-62260b1ba/",
   /** Correo con Cloudflare Email Routing (reenvía a tu Gmail sin exponerlo). */
   email: "hello@enuila.dev",
-  cv: { en: "TODO: enlace al CV en PDF (public/cv-en.pdf)", es: "TODO: enlace al CV en PDF (public/cv-es.pdf)" } as L,
 };
 
 export const ui = {
@@ -215,13 +212,6 @@ export const experience: { role: L; company: string; period: L; summary: L }[] =
       es: "Diseñé el Wi‑Fi de una de las universidades más grandes de El Salvador en tres campus, con autenticación por directorio.",
     },
   },
-];
-
-export const certifications: { name: string; issuer: string; url: string }[] = [
-  { name: "AWS Certified Solutions Architect — Associate", issuer: "Amazon Web Services", url: "TODO: enlace de Credly o validación" },
-  { name: "Microsoft Azure Administrator Associate", issuer: "Microsoft", url: "TODO: enlace de Microsoft Learn" },
-  { name: "Project Management Professional (PMP)", issuer: "PMI", url: "TODO: enlace del registro de PMI" },
-  { name: "CCNA Security", issuer: "Cisco", url: "" },
 ];
 
 export const education: { title: L; school: string }[] = [

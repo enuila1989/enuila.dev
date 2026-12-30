@@ -1,5 +1,5 @@
 ---
-import { profile, ui, skills, experience, certifications, education, hobbies, isTodo, type Lang } from "../data/site";
+import { profile, ui, skills, experience, education, hobbies, isTodo, type Lang } from "../data/site";
 import { projects, homelab } from "../data/projects";
 import Text from "./Text.astro";
 import Icon from "./Icon.astro";
@@ -17,8 +17,9 @@ const [line1, line2] = t.heroTitle.split("\n");
 <!-- Portada -->
 <section class="hero">
   <div class="wrap hero-in">
-    <div class="avatar" data-reveal>
-      {profile.photo ? <img src={profile.photo} alt={profile.fullName} width="120" height="120" /> : <span aria-hidden="true">{profile.initials}</span>}
+    <!-- La foto viene de R2 (contenido.json → foto); el Worker la pone aquí. -->
+    <div class="avatar" data-reveal data-c="foto" data-alt={profile.fullName}>
+      <span aria-hidden="true">{profile.initials}</span>
     </div>
     <p class="eyebrow" data-reveal data-reveal-delay="1">{t.heroEyebrow}</p>
     <h1 class="display" data-reveal data-reveal-delay="1">{line1}<br /><span class="grad">{line2}</span></h1>
@@ -159,14 +160,9 @@ const [line1, line2] = t.heroTitle.split("\n");
     <div class="creds">
       <div class="card" data-reveal>
         <h3 class="title">{t.certsTitle}</h3>
-        <ul class="cred-list">
-          {certifications.map((c) => (
-            <li>
-              <strong>{c.name}</strong>
-              <span class="muted small">{c.issuer}</span>
-              {c.url && (isTodo(c.url) ? <Text value={c.url} class="small" /> : <a class="small link-arrow" href={c.url} target="_blank" rel="noopener">{lang === "en" ? "Verify" : "Verificar"}</a>)}
-            </li>
-          ))}
+        <!-- Certificados desde R2 (contenido.json → certificaciones); el Worker los pone aquí. -->
+        <ul class="cred-list" data-c="certs" data-verify={lang === "en" ? "Verify" : "Verificar"}>
+          <li><Text value={lang === "en" ? "TODO: upload contenido.json to R2" : "TODO: sube contenido.json a R2"} class="small" /></li>
         </ul>
       </div>
       <div class="card" data-reveal data-reveal-delay="1">
@@ -213,7 +209,8 @@ const [line1, line2] = t.heroTitle.split("\n");
     <div class="btns center" data-reveal>
       <a class="btn" href={profile.linkedin} target="_blank" rel="noopener me">LinkedIn</a>
       <a class="btn ghost" href={`https://github.com/${profile.github}`} target="_blank" rel="noopener me">GitHub</a>
-      {isTodo(profile.cv[lang]) ? <Text value={profile.cv[lang]} /> : <a class="link-arrow" href={profile.cv[lang]}>{t.downloadCv}</a>}
+      <!-- CV desde R2 (contenido.json → cv.en / cv.es). -->
+      <span data-c="cv" data-lang={lang} data-label={t.downloadCv}><Text value={lang === "en" ? "TODO: CV PDF in R2" : "TODO: CV en PDF en R2"} /></span>
     </div>
     <p class="small muted loc" data-reveal>{profile.location[lang]}</p>
   </div>
@@ -235,7 +232,8 @@ const [line1, line2] = t.heroTitle.split("\n");
     color: var(--fg); font-family: var(--font-display); font-size: 40px; font-weight: 600; letter-spacing: -0.02em;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
   }
-  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  /* :global porque la foto la inserta el Worker (sin el atributo de Astro). */
+  .avatar :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .grad {
     background: linear-gradient(90deg, #0071e3 0%, #8a5cf6 50%, #e5484d 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -319,7 +317,10 @@ const [line1, line2] = t.heroTitle.split("\n");
   @media (max-width: 640px) { .timeline li { grid-template-columns: 1fr; gap: 6px; } }
   .creds { display: grid; grid-template-columns: 2fr 1fr; gap: 22px; margin-top: 48px; }
   .cred-list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 16px; }
-  .cred-list li { display: grid; gap: 2px; }
+  .cred-list :global(li) { display: grid; gap: 2px; }
+  .cred-list :global(li:has(.cred-badge)) { grid-template-columns: 40px 1fr; column-gap: 14px; }
+  .cred-list :global(li:has(.cred-badge) > :not(.cred-badge)) { grid-column: 2; }
+  .cred-list :global(.cred-badge) { grid-row: 1 / span 3; border-radius: 8px; }
   @media (max-width: 760px) { .creds { grid-template-columns: 1fr; } }
 
   /* Pasatiempos */

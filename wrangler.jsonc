@@ -1,9 +1,15 @@
 {
-  // Cloudflare Workers con archivos estáticos (sin código de servidor).
+  // Cloudflare Workers: archivos estáticos (dist) + un Worker pequeño que
+  // sirve la foto, el CV y los certificados desde R2 (fuera del repo público).
   "name": "enuila-dev",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // El Worker solo corre aquí; el resto lo sirve Cloudflare directo (gratis e ilimitado).
+    "run_worker_first": ["/media/*", "/", "/es/"]
+  },
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "enuila-dev-media" }]
 }

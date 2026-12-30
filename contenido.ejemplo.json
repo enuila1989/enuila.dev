@@ -1,0 +1,15 @@
+{
+  "foto": "foto.jpg",
+  "cv": { "en": "cv-en.pdf", "es": "cv-es.pdf" },
+  "certificaciones": [
+    {
+      "nombre": "AWS Certified Solutions Architect — Associate",
+      "emisor": "Amazon Web Services",
+      "url": "https://www.credly.com/badges/<id-de-tu-insignia>",
+      "insignia": "insignias/aws-saa.png"
+    },
+    { "nombre": "Microsoft Azure Administrator Associate", "emisor": "Microsoft", "url": "https://learn.microsoft.com/api/credentials/share/<...>" },
+    { "nombre": "Project Management Professional (PMP)", "emisor": "PMI", "url": "https://www.credly.com/badges/<...>" },
+    { "nombre": "CCNA Security", "emisor": "Cisco" }
+  ]
+}
